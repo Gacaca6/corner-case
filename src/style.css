@@ -57,8 +57,9 @@ dialog form { display: flex; justify-content: space-between; align-items: baseli
 #c-target { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(84vh, 92%) } #c-list li { font-size: clamp(18px, 3.3vmin, 46px) } #c-rank { font-weight: 800; color: #b3260a }
 @media (max-aspect-ratio: 1/1) {
   #title { grid-template-columns: 1fr; align-content: end } #today { align-self: end; justify-self: start; order: -1; padding: 14px 18px } #today li:nth-child(n + 4) { display: none } #title { padding-bottom: 90px } #links { left: 20px; right: auto }
-  #end { grid-template-columns: 1fr; align-content: center; gap: 2vh; overflow: auto } #end figure { order: -1; justify-self: center; width: min(76vw, 36vh) } #final { font-size: 19vw }
+  #end { grid-template-columns: 1fr; align-content: center; gap: 2vh; overflow: auto } #end figure { order: -1; justify-self: center; width: min(76vw, 36vh) } #final { font-size: 15.5vw } h1 { font-size: 14.6vw } #sign { flex-wrap: nowrap } #sign input { width: 100%; min-width: 0 } #sign label { white-space: nowrap } #rank { margin-bottom: 8px }
   #crowd { grid-template-columns: 1fr; grid-template-rows: 1fr auto }
 }
 @media (max-height: 460px) { #second, #host-open { display: none } #tip, #grew { margin-top: 8px } #sign, .next { margin-top: 12px } }
 @media (prefers-reduced-motion: reduce) { #end { animation: none } }
+.touch #second, .touch #host-open { display: none } .touch button { min-height: 46px; min-width: 60px }

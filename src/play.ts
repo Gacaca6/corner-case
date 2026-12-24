@@ -26,7 +26,7 @@ export function play() {
   let sense = setting('sense', 1), name = '', saved = true
   let offs: number[] = [] // this player's rounds since they sat down
   view.build(course); loudness(setting('volume', 0.6))
-  if (touch) $('how').textContent = 'Drag to aim. Tap to shoot.'
+  if (touch) { $('how').textContent = 'Drag to aim. Tap to shoot.'; document.body.classList.add('touch') }
 
   const link = new Link((m) => { if (m.t === 'hello') tell() })
   const tell = () => { const r = board.ranking(); link.send({ t: 'board', seed: board.seed, top: r.slice(0, 10), players: r.length }) }
