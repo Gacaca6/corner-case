@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Corner Case</title>
+<meta name="description" content="A 45 second game that trains where you aim before the enemy shows. Built for event booths.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23bfe6fb'/%3E%3Ccircle cx='19' cy='16' r='9' fill='%23ff4b1f'/%3E%3Ccircle cx='19' cy='16' r='4' fill='%232a0d12'/%3E%3Cpath d='M0 0h14v32H0z' fill='%230b2b45'/%3E%3C/svg%3E">
+</head>
+<body>
+<div id="game">
+  <canvas id="view" aria-hidden="true"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <div id="ghost" hidden><i></i><b></b></div>
+  <div id="cross" hidden><i></i></div>
+  <div id="hud" hidden><div id="score">0</div><div id="count"></div></div>
+  <div id="bar" hidden><i></i></div>
+  <div id="note" role="status" hidden></div>
+
+  <main id="title">
+    <div>
+      <h1>Corner<br>Case</h1>
+      <p>Bugs hide behind corners.<br><strong id="how">Aim where they’ll be. Click when they show.</strong></p>
+      <button id="play" class="big">Play</button>
+    </div>
+    <section id="today" hidden><h2>Today’s best</h2><ol id="top"></ol></section>
+    <nav id="links"><button id="second">Second screen</button><button id="full">Full screen</button><button id="host-open">Host settings</button></nav>
+  </main>
+
+  <section id="paused" hidden><h2>Paused</h2><button id="resume" class="big">Carry on</button><button id="quit">Leave this round</button></section>
+
+  <section id="end" hidden>
+    <div class="left">
+      <p id="rank" role="status"></p><div id="final"></div><p id="tip"></p><p id="grew" hidden></p>
+      <form id="sign" autocomplete="off"><label for="name">Your name</label><input id="name" maxlength="12" spellcheck="false" autocapitalize="words"><button>Save</button></form>
+      <div class="next"><button id="again" class="big">Play again</button><button id="done">Next player</button></div>
+    </div>
+    <figure><canvas id="target" width="720" height="720"></canvas><figcaption>Middle: the bug. Dots: your aim when each bug showed.</figcaption></figure>
+  </section>
+
+  <dialog id="host">
+    <form method="dialog"><h2>Host settings</h2><button aria-label="Close">Close</button></form>
+    <label>Mouse speed for new players <output id="h-sense"></output><input id="h-speed" type="range" min="0.3" max="3" step="0.05"></label>
+    <label>Sound <output id="h-vol"></output><input id="h-volume" type="range" min="0" max="1" step="0.05"></label>
+    <div class="row"><button id="h-course">New course, new contest</button><button id="h-csv">Save scores as a file</button></div>
+    <h3>Remove a name</h3><ul id="h-names"></ul>
+  </dialog>
+</div>
+
+<div id="crowd" hidden>
+  <div id="stage"><canvas id="map" aria-hidden="true"></canvas><canvas id="c-target" width="900" height="900" hidden></canvas></div>
+  <aside>
+    <div id="c-idle"><h1>Corner<br>Case</h1><p>Find the bugs before they find you. One round, under a minute.</p></div>
+    <div id="c-live" hidden><p>You can see the bugs.<br><strong>The player can’t.</strong></p><div id="c-now" class="num">0</div><p id="c-hits"></p></div>
+    <div id="c-end" hidden><p id="c-rank"></p><div id="c-score" class="num"></div><p id="c-text"></p></div>
+    <section id="c-board"><h2 id="c-players">Today</h2><ol id="c-list"></ol><p id="c-empty">No scores yet. Be the first.</p></section>
+  </aside>
+</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
