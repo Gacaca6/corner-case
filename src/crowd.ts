@@ -41,11 +41,12 @@ export function crowd() {
 
   const draw = (now: number) => {
     requestAnimationFrame(draw)
+    if (now - last < 30) return // the map is calm at half speed, which leaves the power to the player
     const dt = Math.min(0.1, (now - last) / 1000); last = now
     const showEnd = now < result, on = !!live && now - heard < 4000
     $('c-end').hidden = $('c-target').hidden = !showEnd; $('c-live').hidden = showEnd || !on || live!.mode === 'demo'; $('c-idle').hidden = showEnd || (on && live!.mode !== 'demo')
     if (live && !$('c-live').hidden) { $('c-now').textContent = n(live.score); $('c-hits').textContent = `${[...live.bugs].filter((b) => b === 'h').length} bugs hit` }
-    const w = c.clientWidth, h = c.clientHeight, dpr = Math.min(devicePixelRatio, 2)
+    const w = c.clientWidth, h = c.clientHeight, dpr = Math.min(devicePixelRatio, 1.5)
     if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr) }
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#8fd0f3'; g.fillRect(0, 0, w, h)
     if (!live || !course) return

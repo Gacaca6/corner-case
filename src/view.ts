@@ -44,6 +44,9 @@ export class View {
   private bit: { p: THREE.Vector3; v: THREE.Vector3; r: number; life: number }[] = []
   private nextBit = 0
   private shake = 0
+  private sharp = 1
+  private slow = 0
+  private quick = 0
   private sky: THREE.Mesh
 
   constructor(canvas: HTMLCanvasElement) {
@@ -67,7 +70,7 @@ export class View {
 
   size() {
     const w = innerWidth, h = innerHeight
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); this.renderer.setSize(w, h, false)
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5) * this.sharp); this.renderer.setSize(w, h, false)
     this.camera.aspect = w / h; this.camera.fov = w > h ? 62 : 80; this.camera.updateProjectionMatrix()
   }
 
@@ -100,25 +103,27 @@ export class View {
       const long = up ? b.z - a.z : b.x - a.x
       for (let d = -6; d < long + 6; d += 3) parts.push(block(up ? { x0: a.x - 6.5, x1: a.x + 6.5, z0: a.z + d - 0.025, z1: a.z + d + 0.025, y0: 0, y1: 0.006 } : { x0: a.x + d - 0.025, x1: a.x + d + 0.025, z0: a.z - 6.5, z1: a.z + 6.5, y0: 0, y1: 0.006 }, SEAM))
     }
-    // Towers further off, so the city goes on
+    // Towers further off, so the city goes on. They are apart from the course because they never need a shadow.
+    const far: THREE.BufferGeometry[] = []
     const end = p[p.length - 1]
     for (let i = 0; i < 70; i++) {
       const t = rnd(), side = rnd() < 0.5 ? -1 : 1, off = 24 + rnd() * 70, x = end.x * t + side * off, z = end.z * t - side * off, w = 4 + rnd() * 9, h = 4 + rnd() * 26
       const tower = { x0: x - w / 2, x1: x + w / 2, z0: z - w / 2, z1: z + w / 2, y0: -30, y1: h }
-      parts.push(block(tower, WHITE, SHADE), band(tower, 0.25, h - 0.5, h, WHITE))
-      for (let y = h - 2.2; y > 2; y -= 2.6) parts.push(band(tower, 0.04, y, y + 0.9, GLASS))
-      if (rnd() < 0.25) parts.push(block({ x0: x - 0.12, x1: x + 0.12, z0: z - 0.12, z1: z + 0.12, y0: h, y1: h + 6 }, WHITE), block({ x0: x - 0.1, x1: x + 2.6, z0: z - 0.05, z1: z + 0.05, y0: h + 4.4, y1: h + 6 }, SUNNY))
+      far.push(block(tower, WHITE, SHADE), band(tower, 0.25, h - 0.5, h, WHITE))
+      for (let y = h - 2.2; y > 2; y -= 2.6) far.push(band(tower, 0.04, y, y + 0.9, GLASS))
+      if (rnd() < 0.25) far.push(block({ x0: x - 0.12, x1: x + 0.12, z0: z - 0.12, z1: z + 0.12, y0: h, y1: h + 6 }, WHITE), block({ x0: x - 0.1, x1: x + 2.6, z0: z - 0.05, z1: z + 0.05, y0: h + 4.4, y1: h + 6 }, SUNNY))
     }
     const city = new THREE.Mesh(mergeGeometries(parts), new THREE.MeshLambertMaterial({ vertexColors: true }))
     parts.forEach((g) => g.dispose()); city.castShadow = city.receiveShadow = true
-    const puff = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#9fcfe8', emissiveIntensity: 0.35 }), 260)
+    const skyline = new THREE.Mesh(mergeGeometries(far), city.material); far.forEach((g) => g.dispose())
+    const puff = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 11, 7), new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#9fcfe8', emissiveIntensity: 0.35 }), 260)
     const m = new THREE.Matrix4()
     for (let i = 0; i < 260; i++) {
       const t = rnd() * 1.3 - 0.15, a = rnd() * Math.PI * 2, r = 10 + rnd() * 90, s = 5 + rnd() * 12
       m.compose(new THREE.Vector3(end.x * t + Math.cos(a) * r, -13 - rnd() * 7, end.z * t + Math.sin(a) * r), new THREE.Quaternion(), new THREE.Vector3(s, s * 0.5, s)); puff.setMatrixAt(i, m)
     }
     puff.computeBoundingSphere()
-    this.scene.add(city, puff); this.world.push(city, puff)
+    this.scene.add(city, skyline, puff); this.world.push(city, skyline, puff)
     this.clear()
   }
 
@@ -145,7 +150,16 @@ export class View {
     return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, front: v.z < 1 }
   }
 
+  /** Smooth aiming matters more than sharp edges, so a slow computer gets fewer pixels, not fewer frames. */
+  private pace(dt: number) {
+    if (dt > 0.09) return // a single long stop, such as another window opening
+    this.slow = this.slow * 0.98 + (dt > 0.0205 ? 0.02 : 0); this.quick = dt < 0.0185 ? this.quick + 1 : Math.max(0, this.quick - 4)
+    if (this.slow > 0.45 && this.sharp > 0.55) { this.sharp = Math.max(0.55, this.sharp - 0.15); this.slow = this.quick = 0; this.size() }
+    else if (this.quick > 1500 && this.sharp < 1) { this.sharp = Math.min(1, this.sharp + 0.15); this.quick = 0; this.size() }
+  }
+
   draw(game: Game, dt: number) {
+    this.pace(dt)
     const w = game.world, t = game.time
     this.shake *= Math.exp(-dt * 14)
     const bob = game.over ? 0 : Math.sin(game.dist * 3.4) * 0.018

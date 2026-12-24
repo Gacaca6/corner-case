@@ -7,7 +7,7 @@ const errors = []; p.on['Runtime.exceptionThrown'] = (e) => errors.push(e.except
 const shot = async (n) => writeFileSync(`${out}/${n}.png`, Buffer.from((await p.send('Page.captureScreenshot', { format: 'png' })).data, 'base64'))
 await p.until("window.corner && document.fonts.status==='loaded'"); await wait(2500); await shot('title')
 await p.run('corner.start(true)'); await wait(9000)
-console.log('frames', JSON.stringify(await p.run('corner.fps()')), await p.run("(()=>{const g=corner.view.renderer.getContext();return g.getParameter(g.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)})()"))
+console.log('frames', JSON.stringify(await p.run('({...corner.fps(), triangles: corner.view.renderer.info.render.triangles, pixels: corner.view.renderer.domElement.width})')), await p.run("(()=>{const g=corner.view.renderer.getContext();return g.getParameter(g.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)})()"))
 // Catch a bug while it is out
 await p.until("corner.game.bugs.some(b=>b.state==='out'&&b.seen>=0&&corner.game.time-b.seen>0.1)", 15000); await shot('bug')
 await p.until("corner.mode==='end'", 70000); await wait(600); await shot('end-1'); console.log('bot', JSON.stringify(await p.run('corner.game.result().score')), await p.run("document.getElementById('tip').innerText"))
