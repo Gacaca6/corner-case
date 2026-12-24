@@ -7,7 +7,9 @@
   "scripts": {
     "dev": "vite --port 8130 --strictPort",
     "build": "tsc --noEmit && vite build",
-    "test": "node --test tests/*.test.ts"
+    "test": "node --test tests/*.test.ts",
+    "booth": "node tools/booth.mjs",
+    "soak": "node tools/soak.mjs 60"
   },
   "dependencies": {
     "@fontsource-variable/anybody": "^5.3.1",
