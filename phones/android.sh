@@ -17,5 +17,5 @@ for try in 1 2 3; do
   echo "try $try: no result. $(killed | head -1)"; tail -3 android.txt; adb exec-out screencap -p > "shots/android-stopped-$try.png"; adb shell am force-stop com.android.chrome; sleep 20
 done
 adb shell am force-stop com.android.chrome; sleep 2
-for v in top playing result; do view $v; done
+for v in top playing result; do view $v; done; grep ^DRAWN android.txt
 exit $code

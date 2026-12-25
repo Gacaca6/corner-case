@@ -16,6 +16,10 @@ else if (location.search) (async () => { // shows one screen for its picture, an
   if (part === 'playing' || part === 'result') corner.start(true);
   if (part === 'playing') while (corner.game.score < 1) await nap(100);
   if (part === 'result') while (corner.mode !== 'end') { for (let i = 0; i < 60; i++) if (!corner.game.over) corner.game.step(); await nap(60); }
+  // Read the drawn picture back, so a blank canvas cannot pass and a blank screen can be told apart from a blank canvas.
+  const colours = c => new Promise(r => requestAnimationFrame(() => { const s = document.createElement('canvas'); s.width = s.height = 24; const g = s.getContext('2d'); g.drawImage(c, 0, 0, 24, 24); const d = g.getImageData(0, 0, 24, 24).data, set = new Set(); for (let i = 0; i < d.length; i += 4) set.add([d[i] >> 4, d[i + 1] >> 4, d[i + 2] >> 4, d[i + 3] >> 4].join()); r(set.size); }));
+  const gl = corner.view.renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
+  await send(`DRAWN ${part} city ${await colours(document.getElementById('view'))} colours, target ${await colours(document.getElementById('target'))} colours, lost ${gl.isContextLost()}, ${info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : ''}`);
   for (;;) try { await send(`SHOWN ${location.search} ${corner.mode} ${corner.game.score}`); break; } catch { await nap(1000); }
 })();'''.replace('SLOW', slow), encoding='utf8')
 page = copy / 'index.html'; h = page.read_text(encoding='utf8'); i = h.rindex('</body>'); page.write_text(h[:i] + '<script type="module" src="autorun.js"></script>' + h[i:], encoding='utf8')

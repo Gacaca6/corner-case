@@ -26,10 +26,10 @@ export function play() {
   let sense = setting('sense', 1), name = '', saved = true
   let offs: number[] = [] // this player's rounds since they sat down
   view.build(course); loudness(setting('volume', 0.6))
-  // Some phones also report a mouse or a pen, so start with the main pointer and then believe the hand that is really used.
+  // Some phones also report a mouse or a pen, so start with the likely answer and then believe the hand that is really used.
   let touch = false; const mouseWords = $('how').textContent
   const hands = (finger: boolean) => { touch = finger; $('how').textContent = finger ? 'Drag to aim. Tap to shoot.' : mouseWords; document.body.classList.toggle('touch', finger) }
-  hands(matchMedia('(pointer: coarse)').matches)
+  hands(matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad/.test(navigator.userAgent))
   addEventListener('pointerdown', (e) => { if (touch !== (e.pointerType !== 'mouse')) hands(!touch) }, true)
 
   const link = new Link((m) => { if (m.t === 'hello') tell() })

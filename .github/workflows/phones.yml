@@ -33,8 +33,8 @@ jobs:
           shot() { for try in 1 2 3 4; do xcrun simctl openurl "$ID" "$1" && break; sleep 20; done; sleep "${3:-8}"; xcrun simctl io "$ID" screenshot "shots/iphone-$2.png" 2> /dev/null; }
           shot "http://localhost:8095/blank.html" warm-up 10 # a slow first start made the script open the page twice
           shot "http://localhost:8095/?run" start 15; CODE=0; bash phones/wait.sh iphone.txt 300 || CODE=1
-          shot "http://localhost:8095/?top" top; for v in playing result; do shot "http://localhost:8095/?$v" $v; done
-          grep ^SHOWN iphone.txt; exit $CODE
+          for v in top playing result; do shot "http://localhost:8095/?$v" $v; bash phones/seen.sh iphone.txt $v || CODE=1; sleep 3; xcrun simctl io "$ID" screenshot "shots/iphone-$v.png" 2> /dev/null; done
+          grep -E '^(SHOWN|DRAWN)' iphone.txt; exit $CODE
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: iphone, path: 'shots/' }
