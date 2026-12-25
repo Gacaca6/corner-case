@@ -28,7 +28,8 @@ Gacaca Godwin directs and tests. Claude Code (an AI agent) researches, writes th
 - **Two screens were too slow.** With the crowd's window open, a small laptop fell to 30 frames a second. The far city no longer casts shadows, the clouds are simpler, and a slow computer gets fewer pixels instead of fewer frames. The next run measured 56.
 - **The last player's name stayed in the hidden name box.** The visit script found it.
 - **The title and a five-digit score ran off a phone's screen.** The finger test found the score. Looking at the picture found the title, and now the test checks both.
-- **An Android phone was told to use a mouse.** The virtual iPhone passed all ten steps. The virtual Android phone reported a precise pointer as well as a finger, as some phones with a pen do, and got the wrong instructions. The game now believes the hand that is really used.
+- **An Android phone was told to use a mouse.** The virtual iPhone passed all ten steps. The virtual Android phone reported a precise pointer as well as a finger, as some phones with a pen do, and got the wrong instructions. The game now starts from the kind of device and then believes the hand that is really used.
+- **A blank picture was not our bug, and we checked.** The virtual Android phone's screenshots showed no city. A test page with one plain red square came out blank there too, so that emulator can't show any canvas. The phone test now reads the drawn picture straight from the graphics chip, and the city is there.
 
 ## What WebStorm changed
 
