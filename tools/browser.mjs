@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 export async function open(url, { width = 1280, height = 720, scale = 1, port = 9333, native = false } = {}) {
   const home = mkdtempSync(join(tmpdir(), 'ss-chrome-'))
-  const chrome = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${home}`, '--hide-scrollbars', '--no-first-run', '--disable-extensions', ...(native ? [`--force-device-scale-factor=${scale}`] : []), `--window-size=${width},${height}`, 'about:blank'], { stdio: 'ignore' })
+  const chrome = spawn(process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${home}`, '--hide-scrollbars', '--no-first-run', '--disable-extensions', ...(native ? [`--force-device-scale-factor=${scale}`] : []), `--window-size=${width},${height}`, 'about:blank'], { stdio: 'ignore' })
   let page
   for (let i = 0; i < 60 && !page; i++) { await new Promise((r) => setTimeout(r, 250)); page = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json()).then((l) => l.find((p) => p.type === 'page')).catch(() => null) }
   const ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise((r) => { ws.onopen = r })

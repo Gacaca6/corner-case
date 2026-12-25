@@ -12,7 +12,7 @@ export class Link {
   private other: Window | null = window.opener as Window | null
   private seen = new Set<number>()
   private n = Math.floor(Math.random() * 1e9)
-  private hear: (n: News) => void
+  private readonly hear: (n: News) => void
 
   constructor(hear: (n: News) => void) {
     this.hear = hear

@@ -10,6 +10,7 @@ Gacaca Godwin directs and tests. Claude Code (an AI agent) researches, writes th
 | 24 Dec | Claude | The rules, scoring, look and code of the first version. |
 | 24 Dec | Godwin | Played version 1: "Feels good, continue." |
 | 24 Dec | Claude | Version 2: names, daily board, the crowd's map, host settings, offline file. |
+| 25 Dec | Claude | Which WebStorm checks to add, and which two to switch off. |
 
 ## The loop
 
@@ -26,6 +27,21 @@ Gacaca Godwin directs and tests. Claude Code (an AI agent) researches, writes th
 - **Two screens were too slow.** With the crowd's window open, a small laptop fell to 30 frames a second. The far city no longer casts shadows, the clouds are simpler, and a slow computer gets fewer pixels instead of fewer frames. The next run measured 56.
 - **The last player's name stayed in the hidden name box.** The visit script found it.
 - **The title and a five-digit score ran off a phone's screen.** The finger test found the score. Looking at the picture found the title, and now the test checks both.
+
+## What WebStorm changed
+
+WebStorm 2026.3.2 checks the whole project from the command line, with its window closed:
+
+```
+inspect.bat <project> .idea/inspectionProfiles/Project_Default.xml <output folder> -v2 -format json
+```
+
+- **It holds the game to its promise.** Everyone who plays on the same day must get the same course. So the project has five checks of its own, written as WebStorm code patterns: code in `src/core` may not use random numbers, read a clock or touch the page. We planted five violations and one harmless look-alike. It caught the five and left the sixth alone.
+- **The first real run of those checks found one.** `dayOf()` in `board.ts` read today's date by itself. The date is now passed in.
+- **Its own inspections led to tidier code:** one unused import, five fields that should never change after they are set, and one wordy comment.
+- **Two inspections are switched off, with the reason written beside them.** One takes our `$` helper for jQuery. The other needs the internet to check GitHub Actions.
+
+What went wrong: with its window open, WebStorm used up the memory of a laptop with 8 GB, so we run its checks without the window. Our first version of the custom checks was a Kotlin script. WebStorm found it but could not run it, because it has no Kotlin scripting engine.
 
 ## What it cannot tell us
 

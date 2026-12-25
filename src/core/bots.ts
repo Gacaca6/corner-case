@@ -8,7 +8,7 @@ export type Habit = { places: boolean; reaction: number; flick: number; wobble: 
 type Aim = { yaw: number; pitch: number }
 
 export class Bot {
-  private rnd: () => number
+  private readonly rnd: () => number
   private wob: Aim = { yaw: 0, pitch: 0 }
   private aimFor = -1
   private error: Aim = { yaw: 0, pitch: 0 }

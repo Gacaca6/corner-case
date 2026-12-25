@@ -40,14 +40,14 @@ export class View {
   private world: THREE.Object3D[] = []
   private live = new Map<Bug, THREE.Group>()
   private spare: THREE.Group[] = []
-  private bits: THREE.InstancedMesh
+  private readonly bits: THREE.InstancedMesh
   private bit: { p: THREE.Vector3; v: THREE.Vector3; r: number; life: number }[] = []
   private nextBit = 0
   private shake = 0
   private sharp = 1
   private slow = 0
   private quick = 0
-  private sky: THREE.Mesh
+  private readonly sky: THREE.Mesh
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })

@@ -1,0 +1,43 @@
+<component name="InspectionProjectProfileManager">
+  <profile version="1.0">
+    <option name="myName" value="Project Default" />
+    <inspection_tool class="1a9b0f82-83ad-55c2-8601-2d003abc326b" enabled="true" level="ERROR" enabled_by_default="false">
+      <scope name="Game rules" level="ERROR" enabled="true" />
+    </inspection_tool>
+    <inspection_tool class="d270b035-58bd-5724-b262-a214d53df747" enabled="true" level="ERROR" enabled_by_default="false">
+      <scope name="Game rules" level="ERROR" enabled="true" />
+    </inspection_tool>
+    <inspection_tool class="c4c48197-9180-5f95-ba76-01bf59c4d178" enabled="true" level="ERROR" enabled_by_default="false">
+      <scope name="Game rules" level="ERROR" enabled="true" />
+    </inspection_tool>
+    <inspection_tool class="4fabb831-0f08-57c2-8e70-d7fec6389c8b" enabled="true" level="ERROR" enabled_by_default="false">
+      <scope name="Game rules" level="ERROR" enabled="true" />
+    </inspection_tool>
+    <inspection_tool class="753f803b-8011-5b58-a0bf-66e258734a84" enabled="true" level="ERROR" enabled_by_default="false">
+      <scope name="Game rules" level="ERROR" enabled="true" />
+    </inspection_tool>
+    <!-- "$" in this project is a one-line getElementById helper, not jQuery. -->
+    <inspection_tool class="JSJQueryEfficiency" enabled="false" level="WARNING" enabled_by_default="false" />
+    <!-- Needs the internet to know what each GitHub action accepts. -->
+    <inspection_tool class="UndefinedParamsPresent" enabled="false" level="WARNING" enabled_by_default="false" />
+    <inspection_tool class="SSBasedInspection" enabled="true" level="ERROR" enabled_by_default="true">
+      <searchConfiguration name="Rules must not use chance" uuid="1a9b0f82-83ad-55c2-8601-2d003abc326b" description="Everyone who plays today must get the same course. Use the seeded number maker instead." problemDescriptor="Rules must not use chance" text="Math.random()" recursive="false" caseInsensitive="false" type="TypeScript">
+        <constraint name="__context__" within="" contains="" />
+      </searchConfiguration>
+      <searchConfiguration name="Rules must not read the clock (Date.now)" uuid="d270b035-58bd-5724-b262-a214d53df747" description="Pass the time in, so a game can be replayed exactly." problemDescriptor="Rules must not read the clock (Date.now)" text="Date.now()" recursive="false" caseInsensitive="false" type="TypeScript">
+        <constraint name="__context__" within="" contains="" />
+      </searchConfiguration>
+      <searchConfiguration name="Rules must not read the clock (performance.now)" uuid="c4c48197-9180-5f95-ba76-01bf59c4d178" description="Pass the time in, so a game can be replayed exactly." problemDescriptor="Rules must not read the clock (performance.now)" text="performance.now()" recursive="false" caseInsensitive="false" type="TypeScript">
+        <constraint name="__context__" within="" contains="" />
+      </searchConfiguration>
+      <searchConfiguration name="Rules must not read the clock (new Date)" uuid="4fabb831-0f08-57c2-8e70-d7fec6389c8b" description="Pass the date in, so the course and board of any day can be tested." problemDescriptor="Rules must not read the clock (new Date)" text="new Date()" recursive="false" caseInsensitive="false" type="TypeScript">
+        <constraint name="__context__" within="" contains="" />
+      </searchConfiguration>
+      <searchConfiguration name="Rules must not touch the page" uuid="753f803b-8011-5b58-a0bf-66e258734a84" description="The rules run without a screen, so thousands of games can be tested in seconds." problemDescriptor="Rules must not touch the page" text="$page$.$part$" recursive="false" caseInsensitive="false" type="TypeScript">
+        <constraint name="__context__" within="" contains="" />
+        <constraint name="page" regexp="window|document|localStorage|sessionStorage|navigator" within="" contains="" />
+        <constraint name="part" within="" contains="" />
+      </searchConfiguration>
+    </inspection_tool>
+  </profile>
+</component>

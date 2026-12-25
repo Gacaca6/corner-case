@@ -1,6 +1,6 @@
 import { type Course, makeCourse } from './core/course.ts'
 import { direction, rayBox, turn } from './core/math.ts'
-import { Board, type Entry } from './core/board.ts'
+import { Board, dayOf, type Entry } from './core/board.ts'
 import { Link, type News } from './link.ts'
 import { list, n, target } from './target.ts'
 
@@ -18,7 +18,7 @@ export function crowd() {
     list($('c-list'), top, 5); $('c-empty').hidden = top.length > 0
     $('c-players').textContent = players ? `${players} ${players === 1 ? 'player' : 'players'} today` : 'Today'
   }
-  try { const b = new Board(localStorage); rows(b.ranking(), b.ranking().length) } catch { rows([], 0) }
+  try { const b = new Board(localStorage, dayOf(new Date())); rows(b.ranking(), b.ranking().length) } catch { rows([], 0) }
   const link = new Link((m) => {
     heard = performance.now()
     if (m.t === 'board') rows(m.top, m.players)

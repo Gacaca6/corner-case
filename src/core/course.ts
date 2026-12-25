@@ -1,6 +1,6 @@
 import { type Box, type V3, random, sees } from './math.ts'
 
-/** A place a bug can hide. Every spot looks the same whether or not a bug is there. */
+/** A place a bug can hide. Every spot looks the same whether a bug is there. */
 export type Spot = { hide: V3; out: V3; edge: V3; at: number; bug: boolean; kind: 'door' | 'pillar' | 'turn' }
 export type Course = { seed: number; walls: Box[]; pillars: Box[]; boxes: Box[]; spots: Spot[]; path: { x: number; z: number }[]; length: number }
 

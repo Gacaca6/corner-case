@@ -45,9 +45,12 @@ npm install
 npm run dev      # http://localhost:8130
 npm test         # rules, courses, scores and simulated players
 npm run build    # dist/index.html, the single offline file
+npm run booth    # after a build: a visitor's whole visit in real Chrome (set CHROME to its path if it is not found)
 ```
 
 `src/core` holds the rules and has no screen code, so the same course and the same hand movements always give the same score. `tools/booth.mjs` plays a visitor's whole visit in a real browser, and `tools/soak.mjs` plays hundreds of rounds and watches memory.
+
+Open the folder in WebStorm to get run buttons for all of these. The project also brings five WebStorm checks of its own, which keep chance, clocks and the page out of the rules. [How this was made](AI_SHOWCASE.md) says what they caught.
 
 ## Licence
 

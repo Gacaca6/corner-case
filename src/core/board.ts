@@ -6,7 +6,7 @@ export type Store = { getItem(k: string): string | null; setItem(k: string, v: s
 const KEY = 'corner-case:', KEEP_DAYS = 14, MOST = 3000
 export const GUEST = 'Guest'
 
-export const dayOf = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+export const dayOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 /** Everyone in the world who opens the game on the same day walks the same course. */
 export const seedOf = (day: string) => { let h = 17; for (const c of day) h = (h * 31 + c.charCodeAt(0)) % 99991; return h }
@@ -25,9 +25,9 @@ export class Board {
   seed: number
   entries: Entry[] = []
   best: Best | null = null
-  private store: Store | null
+  private readonly store: Store | null
 
-  constructor(store: Store | null, day = dayOf()) {
+  constructor(store: Store | null, day: string) {
     this.store = store; this.day = day; this.seed = seedOf(day)
     try {
       const s = JSON.parse(store?.getItem(KEY + day) ?? 'null') as Saved | null

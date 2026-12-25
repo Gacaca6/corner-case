@@ -1,9 +1,10 @@
 // A day at the booth in one minute: two people play, sign, pause and leave, while the crowd watches a second window.
-import { existsSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { open } from './browser.mjs'
-const url = process.argv[2] ?? 'http://localhost:8130/', tagName = process.argv[3] ?? 'dev', out = '../shots', wait = (ms) => new Promise((r) => setTimeout(r, ms))
+// Tests the built file, the one a booth would really run. Give an address to test something else.
+const url = process.argv[2] ?? new URL('../dist/index.html', import.meta.url).href, tagName = process.argv[3] ?? 'built', out = 'shots', wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const p = await open(url, { width: 1280, height: 720, port: tagName === 'dev' ? 9451 : 9452 })
-const errors = []; let bad = 0; p.on['Runtime.exceptionThrown'] = (e) => errors.push(e.exceptionDetails.exception?.description ?? e.exceptionDetails.text)
+mkdirSync(out, { recursive: true }); const errors = []; let bad = 0; p.on['Runtime.exceptionThrown'] = (e) => errors.push(e.exceptionDetails.exception?.description ?? e.exceptionDetails.text)
 const ok = (what, yes, more = '') => { if (!yes) bad++; console.log(yes ? 'PASS' : 'FAIL', what, more) }
 const shot = async (t, n) => writeFileSync(`${out}/${tagName}-${n}.png`, Buffer.from((await t.send('Page.captureScreenshot', { format: 'png' })).data, 'base64'))
 const click = async (id) => { const b = JSON.parse(await p.run(`JSON.stringify((r=>({x:r.x+r.width/2,y:r.y+r.height/2}))(document.getElementById('${id}').getBoundingClientRect()))`)); for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x: b.x, y: b.y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 }) }

@@ -18,7 +18,7 @@ const IDLE_END = 30000, IDLE_PLAY = 12000, IDLE_PAUSE = 20000, GUARD = 700
 
 export function play() {
   const canvas = $<HTMLCanvasElement>('view'), view = new View(canvas), touch = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches
-  let board = new Board(store)
+  let board = new Board(store, dayOf(new Date()))
   if (query.has('course')) board.fresh(Number(query.get('course')) || 1)
   let course = makeCourse(board.seed)
   let game = new Game(course), bot: Bot | null = null
@@ -40,7 +40,7 @@ export function play() {
   /** The next person starts with a clean game: no name, normal mouse speed, today's course. */
   function demo() {
     commit(); name = $<HTMLInputElement>('name').value = ''; offs = []; sense = setting('sense', 1)
-    if (board.day !== dayOf()) { board = new Board(store); tell() }
+    const today = dayOf(new Date()); if (board.day !== today) { board = new Board(store, today); tell() }
     if (course.seed !== board.seed) { course = makeCourse(board.seed); view.build(course) }
     document.exitPointerLock?.(); game = new Game(course); view.clear(); $('labels').replaceChildren()
     bot = new Bot({ places: true, reaction: 0.24, flick: 0.07, wobble: 1.4 }, 5); mode = 'demo'; carry = 0; steps = 0
@@ -67,9 +67,9 @@ export function play() {
 
   function hud() { $('score').textContent = n(game.score); $('count').textContent = `${game.bugs.filter((b) => b.state === 'hit').length} of ${game.total} bugs` }
 
-  function tag(at: { x: number; y: number; z: number }, text: string, small: string, kind: string) {
+  function tag(at: { x: number; y: number; z: number }, text: string, small: string, kind: 'good' | 'ok' | 'bad') {
     const p = view.project(at), e = document.createElement('div'), s = document.createElement('small')
-    e.className = `tag ${kind}`; e.textContent = text; s.textContent = small; e.append(s)
+    e.classList.add('tag', kind); e.textContent = text; s.textContent = small; e.append(s)
     e.style.left = `${clamp(p.x + 26, 10, innerWidth - 150)}px`; e.style.top = `${clamp(p.y - 46, 10, innerHeight - 80)}px`
     $('labels').append(e); e.addEventListener('animationend', () => e.remove())
   }

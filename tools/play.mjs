@@ -1,9 +1,9 @@
 // Plays the game in a real browser: two bot rounds with pictures, then a round with real mouse events.
-import { writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { open } from './browser.mjs'
-const out = process.argv[2] ?? '../shots', url = process.argv[3] ?? 'http://localhost:8130/'
+const out = process.argv[2] ?? 'shots', url = process.argv[3] ?? 'http://localhost:8130/'
 const p = await open(url, { width: 1280, height: 720, port: 9441 }), wait = (ms) => new Promise((r) => setTimeout(r, ms))
-const errors = []; p.on['Runtime.exceptionThrown'] = (e) => errors.push(e.exceptionDetails.exception?.description ?? e.exceptionDetails.text)
+mkdirSync(out, { recursive: true }); const errors = []; p.on['Runtime.exceptionThrown'] = (e) => errors.push(e.exceptionDetails.exception?.description ?? e.exceptionDetails.text)
 const shot = async (n) => writeFileSync(`${out}/${n}.png`, Buffer.from((await p.send('Page.captureScreenshot', { format: 'png' })).data, 'base64'))
 await p.until("window.corner && document.fonts.status==='loaded'"); await wait(2500); await shot('title')
 await p.run('corner.start(true)'); await wait(9000)
