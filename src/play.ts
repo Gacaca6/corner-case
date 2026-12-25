@@ -1,5 +1,5 @@
 import { Board, GUEST, cleanName, dayOf } from './core/board.ts'
-import { Bot } from './core/bots.ts'
+import { Bot, type Habit } from './core/bots.ts'
 import { makeCourse } from './core/course.ts'
 import { Game, TICK } from './core/game.ts'
 import { DEG, clamp, direction, turn } from './core/math.ts'
@@ -17,7 +17,7 @@ const keep = (k: string, v: number) => { try { store?.setItem(`corner-${k}`, Str
 const IDLE_END = 30000, IDLE_PLAY = 12000, IDLE_PAUSE = 20000, GUARD = 700
 
 export function play() {
-  const canvas = $<HTMLCanvasElement>('view'), view = new View(canvas), touch = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches
+  const canvas = $<HTMLCanvasElement>('view'), view = new View(canvas)
   let board = new Board(store, dayOf(new Date()))
   if (query.has('course')) board.fresh(Number(query.get('course')) || 1)
   let course = makeCourse(board.seed)
@@ -26,7 +26,11 @@ export function play() {
   let sense = setting('sense', 1), name = '', saved = true
   let offs: number[] = [] // this player's rounds since they sat down
   view.build(course); loudness(setting('volume', 0.6))
-  if (touch) { $('how').textContent = 'Drag to aim. Tap to shoot.'; document.body.classList.add('touch') }
+  // Some phones also report a mouse or a pen, so start with the main pointer and then believe the hand that is really used.
+  let touch = false; const mouseWords = $('how').textContent
+  const hands = (finger: boolean) => { touch = finger; $('how').textContent = finger ? 'Drag to aim. Tap to shoot.' : mouseWords; document.body.classList.toggle('touch', finger) }
+  hands(matchMedia('(pointer: coarse)').matches)
+  addEventListener('pointerdown', (e) => { if (touch !== (e.pointerType !== 'mouse')) hands(!touch) }, true)
 
   const link = new Link((m) => { if (m.t === 'hello') tell() })
   const tell = () => { const r = board.ranking(); link.send({ t: 'board', seed: board.seed, top: r.slice(0, 10), players: r.length }) }
@@ -48,10 +52,11 @@ export function play() {
     show('title'); $('play').focus({ preventScroll: true })
   }
 
-  function start(auto = false) {
+  /** `auto` lets a simulated player take the round: true for the usual one, or the habits of another. */
+  function start(auto: boolean | Habit = false, seed = Date.now()) {
     commit(); wake(); $<HTMLDialogElement>('host').close()
     game = new Game(course); view.clear(); $('labels').replaceChildren(); carry = 0; steps = 0; touched = now()
-    bot = auto ? new Bot({ places: true, reaction: 0.26, flick: 0.08, wobble: 2 }, Date.now()) : null
+    bot = auto ? new Bot(auto === true ? { places: true, reaction: 0.26, flick: 0.08, wobble: 2 } : auto, seed) : null
     mode = 'play'; show('hud', 'bar', 'cross', ...(board.best ? ['ghost'] : [])); hud()
     ;(document.activeElement as HTMLElement | null)?.blur()
     if (!auto && !touch) lock()
@@ -169,7 +174,7 @@ export function play() {
   addEventListener('pointermove', (e) => {
     if (mode === 'end' || mode === 'pause') { touched = now(); return }
     if (mode !== 'play' || bot) return
-    if (e.pointerType === 'touch') { if (drag?.id === e.pointerId) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.far += Math.hypot(dx, dy); game.move(-dx * 0.0055 * sense, -dy * 0.0055 * sense); drag.x = e.clientX; drag.y = e.clientY } }
+    if (e.pointerType !== 'mouse') { if (drag?.id === e.pointerId) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.far += Math.hypot(dx, dy); game.move(-dx * 0.0055 * sense, -dy * 0.0055 * sense); drag.x = e.clientX; drag.y = e.clientY } }
     else if (locked) { if (Math.abs(e.movementX) < 400 && Math.abs(e.movementY) < 400) game.move(-e.movementX * 0.0019 * sense, -e.movementY * 0.0019 * sense) }
     else { const yaw = -((e.clientX / innerWidth) * 2 - 1) * 60 * DEG, pitch = -((e.clientY / innerHeight) * 2 - 1) * 24 * DEG; game.move(yaw - game.aim.yaw, pitch - game.aim.pitch) }
     touched = now()
@@ -178,7 +183,7 @@ export function play() {
   addEventListener('pointerdown', (e) => {
     touched = now()
     if (mode !== 'play' || bot || (e.target as HTMLElement).closest('button, dialog')) return
-    if (e.pointerType === 'touch') { if (drag) shoot(); else drag = { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0, at: now() }; return }
+    if (e.pointerType !== 'mouse') { if (drag) shoot(); else drag = { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0, at: now() }; return }
     if (e.button !== 0) return
     if (!locked) lock()
     shoot()
