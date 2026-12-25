@@ -2,6 +2,8 @@
 
 **A 45-second booth game that trains where you aim before the enemy shows.** The game walks you through a white city in the sky. Bugs step out from doors, pillars and turns. You only aim and click.
 
+**[Play it now](https://gacaca6.github.io/corner-case/)** in Chrome or Edge, or [download the single offline file](https://github.com/Gacaca6/corner-case/releases/latest/download/corner-case.html).
+
 ![Title screen](pictures/title.jpg)
 
 Aim trainers usually test how fast you react to a target you can already see. In a tactical shooter, much of the work is done earlier: your aim is already on the corner when someone steps out. Corner Case measures that moment. When a bug first becomes visible, before you could possibly react, the game records how far away your aim was.
@@ -20,7 +22,7 @@ Aim trainers usually test how fast you react to a target you can already see. In
 
 ### Setting up
 
-1. Open `index.html` on the player's computer.
+1. Open the downloaded `corner-case.html` on the player's computer.
 2. Click **Second screen**, drag that window to the other display, and press F11 on it.
 3. Click **Full screen** on the player's window. This also hides the setup links.
 4. **F2** opens the host settings: mouse speed, sound, remove a name, start a new contest, save the scores as a file.
